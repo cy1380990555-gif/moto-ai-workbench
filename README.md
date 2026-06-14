@@ -1,73 +1,122 @@
-# React + TypeScript + Vite
+# MotoAI 营销服工作台
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+面向摩托车行业的 AI Native 营销-销售-服务智能工作平台。通过自然语言对话驱动业务操作，集成晨会日报、Agent 监控、库存预警等核心场景。
 
-Currently, two official plugins are available:
+## 功能概览
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**主工作台 (Workbench)** — AI 对话式交互，支持营销、销售、售后、运营、决策五大领域助手，SSE 流式输出
 
-## React Compiler
+**AI 晨会日报** — 按角色（高层/管理层/门店）自动生成每日数据摘要、KPI 看板、异常预警和行动建议
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**对话式业务操作** — 自然语言完成查数据、做方案、审批流程等结构化业务操作，返回可交互的结果卡片
 
-## Expanding the ESLint configuration
+**Agent 监控** — 实时查看舆情监控、库存管理、工单分配、内容生成、线索培育五大 Agent 的运行状态和事件
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**门店移动端** — 门店员工视角的轻量级工作台，含今日任务、库存查询、客户跟进
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 技术栈
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **React 19** + **TypeScript** + **Vite 8**
+- **Tailwind CSS v4** + **shadcn/ui** (Radix UI primitives)
+- **Recharts** 数据可视化
+- **Zustand** 状态管理
+- **React Router v7** 路由
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 快速开始
+
+### 环境要求
+
+- Node.js 18+
+- 后端服务已启动（见 [moto-ai-server](https://github.com/cy1380990555-gif/moto-ai-server)）
+
+### 安装与运行
+
+```bash
+# 克隆仓库
+git clone https://github.com/cy1380990555-gif/moto-ai-workbench.git
+cd moto-ai-workbench
+
+# 安装依赖
+npm install
+
+# 启动开发服务器（默认端口 5173）
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 环境变量
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+在项目根目录创建 `.env` 文件：
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+# 后端 API 地址（默认 http://localhost:3099）
+VITE_API_URL=http://localhost:3099
 ```
+
+### 构建生产版本
+
+```bash
+npm run build
+npm run preview  # 预览构建产物
+```
+
+构建产物在 `dist/` 目录，可直接部署到任意静态托管服务。
+
+## 项目结构
+
+```
+src/
+├── components/        # 共享 UI 组件 + 图表组件
+│   ├── ui/            # shadcn/ui 基础组件
+│   └── charts.tsx     # Recharts 图表封装
+├── flows/             # 按业务流组织的页面组件
+│   ├── workbench/     # 主工作台
+│   ├── morning-brief/ # AI 晨会日报
+│   ├── business-ops/  # 对话式业务操作
+│   ├── agent-monitor/ # Agent 监控
+│   ├── mobile-store/  # 门店移动端
+│   └── shared/        # 共享类型 + Mock 数据
+├── hooks/             # 自定义 hooks（动画等）
+├── lib/               # 工具函数 + API 客户端
+├── stores/            # Zustand 状态管理
+├── App.tsx            # 路由配置 + 底部导航
+└── main.tsx           # 入口文件
+```
+
+## 在线部署
+
+### Vercel 部署
+
+1. Fork 本仓库
+2. 在 [Vercel](https://vercel.com) 导入项目
+3. 设置环境变量 `VITE_API_URL` 指向你的后端地址
+4. 点击 Deploy
+
+### Docker 部署
+
+```bash
+docker build -t moto-ai-workbench .
+docker run -p 80:80 -e VITE_API_URL=http://your-backend:3099 moto-ai-workbench
+```
+
+或使用 docker-compose 一键启动前后端（见下方）。
+
+## Docker Compose 一键启动
+
+在项目根目录创建 `docker-compose.yml`（或从 [moto-ai-server](https://github.com/cy1380990555-gif/moto-ai-server) 仓库获取）：
+
+```bash
+# 克隆后端仓库（含 docker-compose 编排文件）
+git clone https://github.com/cy1380990555-gif/moto-ai-server.git
+cd moto-ai-server
+
+# 一键启动前后端
+docker compose up -d
+
+# 访问
+# 前端: http://localhost
+# 后端: http://localhost:3099
+```
+
+## 许可
+
+MIT
